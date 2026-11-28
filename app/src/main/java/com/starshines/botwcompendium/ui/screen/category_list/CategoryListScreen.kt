@@ -19,6 +19,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
+import com.ramcosta.composedestinations.generated.destinations.EntryListScreenDestination
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import com.ramcosta.composedestinations.navigation.EmptyDestinationsNavigator
 import com.starshines.botwcompendium.domain.model.Category
@@ -74,7 +75,7 @@ fun CategoryListScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable {
-
+navigator.navigate(EntryListScreenDestination(category = category))
                         }
                         .padding(16.dp)
                 )
