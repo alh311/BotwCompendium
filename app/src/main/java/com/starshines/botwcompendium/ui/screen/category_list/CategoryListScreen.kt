@@ -17,24 +17,38 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.generated.destinations.EntryListScreenDestination
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
-import com.ramcosta.composedestinations.navigation.EmptyDestinationsNavigator
 import com.starshines.botwcompendium.domain.model.Category
 import com.starshines.botwcompendium.ui.composables.EntryListItem
 import com.starshines.botwcompendium.ui.mapper.displayName
 import com.starshines.botwcompendium.ui.mapper.icon
 import com.starshines.botwcompendium.ui.theme.BotwCompendiumTheme
 
-@OptIn(ExperimentalMaterial3Api::class)
+
 @Composable
 @Destination<RootGraph>(start = true)
 fun CategoryListScreen(
-    navigator: DestinationsNavigator
+    navigator: DestinationsNavigator,
+    viewModel: CategoryListViewModel = hiltViewModel(),
 ) {
+    Content(
+        state = viewModel.state,
+        onCategoryClick = { category ->
+            navigator.navigate(EntryListScreenDestination(category = category))
+        }
+    )
+}
 
+@Composable
+@OptIn(ExperimentalMaterial3Api::class)
+private fun Content(
+    state: CategoryListState,
+    onCategoryClick: (Category) -> Unit,
+) {
     Scaffold(
         topBar = {
             TopAppBar(
@@ -59,9 +73,9 @@ fun CategoryListScreen(
             }
 
             items(
-                count = Category.entries.count()
+                count = state.categories.count()
             ) { index ->
-                val category = Category.entries[index]
+                val category = state.categories[index]
 
                 EntryListItem(
                     text = category.displayName(),
@@ -75,7 +89,7 @@ fun CategoryListScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable {
-navigator.navigate(EntryListScreenDestination(category = category))
+                            onCategoryClick(category)
                         }
                         .padding(16.dp)
                 )
@@ -90,8 +104,9 @@ navigator.navigate(EntryListScreenDestination(category = category))
 @Composable
 private fun CategoryListScreenPreview() {
     BotwCompendiumTheme {
-        CategoryListScreen(
-            navigator = EmptyDestinationsNavigator
+        Content(
+            state = CategoryListState(),
+            onCategoryClick = { },
         )
     }
 }
