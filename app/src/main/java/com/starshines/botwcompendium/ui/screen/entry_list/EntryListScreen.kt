@@ -1,6 +1,8 @@
 package com.starshines.botwcompendium.ui.screen.entry_list
 
 import android.content.res.Configuration
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -25,8 +27,10 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import coil.compose.AsyncImage
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
+import com.ramcosta.composedestinations.generated.destinations.EntryDetailScreenDestination
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import com.starshines.botwcompendium.domain.model.Category
+import com.starshines.botwcompendium.domain.model.Entry
 import com.starshines.botwcompendium.domain.model.Monster
 import com.starshines.botwcompendium.ui.composables.EntryListItem
 import com.starshines.botwcompendium.ui.mapper.displayName
@@ -47,6 +51,9 @@ fun EntryListScreen(
         state = state,
         onNavigateBack = {
             navigator.popBackStack()
+        },
+        onEntryClick = { entry ->
+            navigator.navigate(EntryDetailScreenDestination(category = category, entryId = entry.id))
         }
     )
 }
@@ -58,6 +65,7 @@ private fun Content(
     category: Category,
     state: EntryListState,
     onNavigateBack: () -> Unit,
+    onEntryClick: (Entry) -> Unit,
 ) {
     Scaffold(
         topBar = {
@@ -112,7 +120,12 @@ private fun Content(
                                 .padding(end = 8.dp)
                         )
                     },
-                    modifier = Modifier.padding(4.dp)
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable{
+                            onEntryClick(entry)
+                        }
+                        .padding(4.dp)
                 )
 
                 HorizontalDivider()
@@ -148,6 +161,7 @@ private fun EntryListScreenPreview() {
                 ),
             ),
             onNavigateBack = { },
+            onEntryClick = { },
         )
     }
 }
@@ -160,6 +174,7 @@ private fun EntryListScreenPreview_Error() {
             category = Category.MATERIALS,
             state = EntryListState(errorMessage = "I am Error!"),
             onNavigateBack = { },
+            onEntryClick = { },
         )
     }
 }
